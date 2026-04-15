@@ -1,0 +1,62 @@
+@model IEnumerable<RutaSeguraRD.Models.AccidentReport>
+
+@{
+    ViewData["Title"] = "Mis Reportes de Accidentes";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<h1 class="mb-4">Mis Reportes de Accidentes</h1>
+
+@if (ViewBag.LastAccidentLocation != null && ViewBag.LastAccidentDate != null)
+{
+    <div class="alert alert-success">
+        <strong>Último reporte registrado:</strong><br />
+        Ubicación: @ViewBag.LastAccidentLocation <br />
+        Fecha del accidente: @ViewBag.LastAccidentDate
+    </div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-danger">Nuevo reporte de accidente</a>
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Aún no has registrado accidentes.
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h4 class="card-title">@item.Location</h4>
+                        <h6 class="text-muted">@item.Sector, @item.City</h6>
+
+                        <p class="mb-2">
+                            <strong>Fecha del accidente:</strong><br />
+                            @item.AccidentDateTime.ToString("dddd dd 'de' MMMM yyyy 'a las' hh:mm tt", cultura)
+                        </p>
+
+                        <p class="mb-2">
+                            <strong>Gravedad:</strong> @item.Severity
+                        </p>
+
+                        <p class="mb-2">
+                            <strong>Descripción:</strong><br />
+                            @item.Description
+                        </p>
+
+                        <p class="text-muted mb-0">
+                            Reportado el @item.CreatedAt.ToLocalTime().ToString("dddd dd 'de' MMMM yyyy 'a las' hh:mm tt", cultura)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

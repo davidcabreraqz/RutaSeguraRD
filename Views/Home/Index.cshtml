@@ -1,0 +1,200 @@
+@model RutaSeguraRD.Models.HomeDashboardViewModel
+
+@{
+    ViewData["Title"] = "Inicio";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="container py-4">
+    <section class="hero-banner mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2 rounded-pill mb-3">
+                    Movilidad urbana segura en RD
+                </span>
+
+                <h1 class="display-4 fw-bold mb-3">RutaSegura RD</h1>
+
+                <p class="lead text-muted mb-4">
+                    Plataforma web para orientación de rutas, conciencia vial y reportes de accidentes
+                    en República Dominicana. Diseñada para ayudarte a moverte con más seguridad,
+                    información y criterio.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3">
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <a class="btn btn-primary btn-lg" asp-controller="Guide" asp-action="Index">Usar Guíate con IA</a>
+                        <a class="btn btn-outline-dark btn-lg" asp-controller="AccidentReports" asp-action="Create">Reportar accidente</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Crear cuenta</a>
+                        <a class="btn btn-outline-dark btn-lg" asp-area="Identity" asp-page="/Account/Login">Iniciar sesión</a>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <img class="hero-image"
+                     src="https://commons.wikimedia.org/wiki/Special:FilePath/Alc%20de%20colon%20rio%20ozama.jpg"
+                     alt="Vista urbana de Santo Domingo, República Dominicana" />
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-5">
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="stats-card">
+                    <h2 class="stats-number">@Model.TotalAccidentReports</h2>
+                    <p class="stats-label">Reportes registrados</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stats-card">
+                    <h2 class="stats-number">@Model.TotalSafetyTips</h2>
+                    <p class="stats-label">Consejos viales</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stats-card">
+                    <h2 class="stats-number">@Model.TotalUsersReportsToday</h2>
+                    <p class="stats-label">Reportes de hoy</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @if (!(User.Identity != null && User.Identity.IsAuthenticated))
+    {
+        <section class="mb-4">
+            <div class="alert alert-warning shadow-sm">
+                <strong>Nota:</strong> Para usar <strong>Guíate con IA</strong> y registrar accidentes,
+                debes iniciar sesión o crear una cuenta.
+            </div>
+        </section>
+    }
+
+    <section class="mb-5">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card app-card h-100">
+                    <img class="section-image-sm"
+                         src="https://commons.wikimedia.org/wiki/Special:FilePath/Dominican%20Republic,%20Santo%20Domingo,%20Parque%20Col%C3%B3n.jpg"
+                         alt="Parque Colón en Santo Domingo" />
+                    <div class="card-body p-4">
+                        <h3 class="card-title">Ciudad y movilidad</h3>
+                        <p class="card-text text-muted">
+                            Orientación práctica para desplazarte de forma más segura por zonas urbanas de República Dominicana.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card app-card h-100">
+                    <img class="section-image-sm"
+                         src="https://commons.wikimedia.org/wiki/Special:FilePath/A%20view%20of%20Santiago%20de%20los%20Caballeros%20Historical%20Center.jpg"
+                         alt="Vista de Santiago de los Caballeros" />
+                    <div class="card-body p-4">
+                        <h3 class="card-title">Guíate con IA</h3>
+                        <p class="card-text text-muted">
+                            Consulta posibles formas de llegar de un sector a otro con apoyo conversacional y recomendaciones de seguridad.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card app-card h-100">
+                    <img class="section-image-sm"
+                         src="https://commons.wikimedia.org/wiki/Special:FilePath/Cruce%20Rio%20Ozama%20por%20Puente%20Flotante.jpg"
+                         alt="Cruce del río Ozama en Santo Domingo" />
+                    <div class="card-body p-4">
+                        <h3 class="card-title">Reportes ciudadanos</h3>
+                        <p class="card-text text-muted">
+                            Registra incidentes de tránsito y consulta reportes recientes sobre puntos de riesgo.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-5">
+        <div class="section-header">
+            <h2 class="mb-2">Consejos viales destacados</h2>
+            <p class="text-muted mb-0">
+                Recomendaciones prácticas para peatones, pasajeros, conductores y motociclistas.
+            </p>
+        </div>
+
+        <div class="row g-4 mt-1">
+            @if (Model.FeaturedTips.Any())
+            {
+                @foreach (var tip in Model.FeaturedTips)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card app-card h-100">
+                            <div class="card-body p-4">
+                                <span class="badge bg-primary mb-3">@tip.Category</span>
+                                <h4 class="card-title">@tip.Title</h4>
+                                <p class="card-text text-muted">@tip.Content</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="alert alert-info">Todavía no hay consejos registrados.</div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="mb-5">
+        <div class="section-header">
+            <h2 class="mb-2">Incidentes recientes</h2>
+            <p class="text-muted mb-0">
+                Últimos reportes públicos registrados en la plataforma.
+            </p>
+        </div>
+
+        <div class="row g-4 mt-1">
+            @if (Model.RecentReports.Any())
+            {
+                @foreach (var report in Model.RecentReports)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card app-card h-100">
+                            <div class="card-body p-4">
+                                <h4 class="card-title">@report.Location</h4>
+                                <h6 class="text-muted mb-3">@report.Sector, @report.City</h6>
+
+                                <p class="mb-2">
+                                    <strong>Gravedad:</strong> @report.Severity
+                                </p>
+
+                                <p class="mb-2">
+                                    <strong>Fecha del accidente:</strong><br />
+                                    @report.AccidentDateTime.ToString("dddd dd 'de' MMMM yyyy 'a las' hh:mm tt", cultura)
+                                </p>
+
+                                <p class="text-muted mb-0">@report.Description</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="alert alert-info">Todavía no hay incidentes públicos registrados.</div>
+                </div>
+            }
+        </div>
+    </section>
+</div>

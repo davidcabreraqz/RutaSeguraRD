@@ -1,0 +1,31 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-5 text-center">
+                    <h1 class="display-6 text-danger fw-bold mb-3">Ha ocurrido un error</h1>
+                    <p class="lead text-muted mb-4">
+                        No se pudo completar la solicitud en este momento.
+                    </p>
+
+                    @if (Model?.ShowRequestId ?? false)
+                    {
+                        <p class="text-muted">
+                            <strong>ID de solicitud:</strong> @Model.RequestId
+                        </p>
+                    }
+
+                    <div class="d-flex justify-content-center gap-3 flex-wrap mt-4">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">Volver al inicio</a>
+                        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-dark btn-lg">Ir al login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

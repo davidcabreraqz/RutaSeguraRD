@@ -1,0 +1,229 @@
+@model IEnumerable<RutaSeguraRD.Models.SafetyTip>
+
+@{
+    ViewData["Title"] = "Consejos de Seguridad Vial";
+    var tips = (Model as IEnumerable<RutaSeguraRD.Models.SafetyTip>)?.ToList()
+               ?? new List<RutaSeguraRD.Models.SafetyTip>();
+}
+
+<div class="container py-4">
+    <section class="hero-banner mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2 rounded-pill mb-3">
+                    Educación y prevención vial
+                </span>
+                <h1 class="display-5 fw-bold mb-3">Consejos de Seguridad Vial</h1>
+                <p class="lead text-muted mb-4">
+                    Este espacio reúne recomendaciones prácticas para peatones, pasajeros, motociclistas y conductores,
+                    con el objetivo de reducir riesgos y promover una movilidad más segura en República Dominicana.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <a class="btn btn-primary btn-lg" href="#consejos-destacados">Ver consejos destacados</a>
+                    <a class="btn btn-outline-dark btn-lg" asp-controller="AccidentReports" asp-action="Public">Ver incidentes recientes</a>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <img class="hero-image"
+                     src="https://commons.wikimedia.org/wiki/Special:FilePath/Dominican%20Republic,%20Santo%20Domingo,%20Parque%20Col%C3%B3n.jpg"
+                     alt="Entorno urbano en Santo Domingo" />
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-5">
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <h2 class="stats-number">@tips.Count</h2>
+                    <p class="stats-label">Consejos registrados</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <h2 class="stats-number">4</h2>
+                    <p class="stats-label">Perfiles cubiertos</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <h2 class="stats-number">24/7</h2>
+                    <p class="stats-label">Consulta disponible</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <h2 class="stats-number">RD</h2>
+                    <p class="stats-label">Enfoque local</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-5" id="consejos-destacados">
+        <div class="section-header">
+            <h2 class="mb-2">Consejos destacados</h2>
+            <p class="text-muted mb-0">
+                Recomendaciones cargadas en la plataforma y visibles para consulta rápida.
+            </p>
+        </div>
+
+        <div class="row g-4 mt-1">
+            @if (tips.Any())
+            {
+                @foreach (var tip in tips)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card app-card h-100">
+                            <div class="card-body p-4">
+                                <span class="badge bg-primary mb-3">@tip.Category</span>
+                                <h4 class="card-title">@tip.Title</h4>
+                                <p class="card-text text-muted">@tip.Content</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        No hay consejos registrados todavía.
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="mb-5">
+        <div class="section-header">
+            <h2 class="mb-2">Buenas prácticas por perfil</h2>
+            <p class="text-muted mb-0">
+                Recomendaciones más extensas para distintas formas de movilidad.
+            </p>
+        </div>
+
+        <div class="row g-4 mt-1">
+            <div class="col-lg-6">
+                <div class="card app-card h-100">
+                    <div class="card-body p-4">
+                        <h3 class="mb-3">Peatones</h3>
+                        <ul class="mb-0 app-list">
+                            <li>Cruza por zonas visibles y, de ser posible, por cruces peatonales.</li>
+                            <li>Evita usar el celular mientras cruzas la calle.</li>
+                            <li>Mantente atento a motores, vehículos y giros inesperados.</li>
+                            <li>De noche, procura caminar por calles iluminadas y con tránsito de personas.</li>
+                            <li>No asumas que un conductor siempre te ha visto.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card app-card h-100">
+                    <div class="card-body p-4">
+                        <h3 class="mb-3">Pasajeros</h3>
+                        <ul class="mb-0 app-list">
+                            <li>Verifica la placa y el conductor si usas taxi o plataformas.</li>
+                            <li>Aborda en puntos visibles y evita subir en zonas muy aisladas.</li>
+                            <li>Usa cinturón de seguridad cuando esté disponible.</li>
+                            <li>Comparte tu trayecto con alguien de confianza si viajas tarde.</li>
+                            <li>Mantén tus pertenencias seguras y evita mostrarlas innecesariamente.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card app-card h-100">
+                    <div class="card-body p-4">
+                        <h3 class="mb-3">Motociclistas</h3>
+                        <ul class="mb-0 app-list">
+                            <li>Usa casco bien ajustado y correctamente abrochado.</li>
+                            <li>Evita maniobras agresivas entre carriles.</li>
+                            <li>Reduce velocidad en intersecciones y zonas de alto flujo.</li>
+                            <li>En lluvia o vías mojadas, aumenta la distancia de frenado.</li>
+                            <li>Hazte visible con luces y elementos reflectivos cuando sea posible.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card app-card h-100">
+                    <div class="card-body p-4">
+                        <h3 class="mb-3">Conductores</h3>
+                        <ul class="mb-0 app-list">
+                            <li>Respeta límites de velocidad y condiciones reales de la vía.</li>
+                            <li>No manejes distraído ni usando el teléfono.</li>
+                            <li>Anticipa cruces peatonales, motores y giros inesperados.</li>
+                            <li>Evita conducir cansado o bajo estrés extremo.</li>
+                            <li>Recuerda que una conducción defensiva reduce mucho el riesgo de accidentes.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-5">
+        <div class="section-header">
+            <h2 class="mb-2">Recomendaciones urbanas para RD</h2>
+            <p class="text-muted mb-0">
+                Consejos prácticos adaptados a desplazamientos urbanos frecuentes.
+            </p>
+        </div>
+
+        <div class="row g-4 mt-1">
+            <div class="col-md-6">
+                <div class="card app-card h-100">
+                    <div class="card-body p-4">
+                        <h4 class="mb-3">Antes de salir</h4>
+                        <p class="mb-0 text-muted">
+                            Revisa la hora, la zona por donde vas a transitar y la alternativa de transporte más segura.
+                            Si vas a una zona desconocida, consulta primero la ruta y evita improvisar tarde en la noche.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card app-card h-100">
+                    <div class="card-body p-4">
+                        <h4 class="mb-3">Durante el trayecto</h4>
+                        <p class="mb-0 text-muted">
+                            Mantente atento al entorno, evita distracciones, no exhibas objetos de valor y prioriza puntos
+                            de abordaje con flujo de personas y buena visibilidad.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card app-card h-100">
+                    <div class="card-body p-4">
+                        <h4 class="mb-3">Si ocurre un incidente</h4>
+                        <p class="mb-0 text-muted">
+                            Mantén la calma, aléjate del peligro inmediato, verifica si hay heridos y reporta el hecho
+                            con la mayor claridad posible, indicando ubicación, hora y gravedad.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card app-card h-100">
+                    <div class="card-body p-4">
+                        <h4 class="mb-3">Prevención constante</h4>
+                        <p class="mb-0 text-muted">
+                            La seguridad vial no depende de una sola persona. Peatones, pasajeros y conductores deben
+                            asumir una actitud preventiva y responsable en cada desplazamiento.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

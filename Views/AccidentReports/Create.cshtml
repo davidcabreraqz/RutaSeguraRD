@@ -1,0 +1,250 @@
+@model RutaSeguraRD.Models.AccidentReport
+
+@{
+    ViewData["Title"] = "Reportar Accidente";
+    var accidentDateValue = Model?.AccidentDateTime != default
+        ? Model!.AccidentDateTime.ToString("yyyy-MM-ddTHH:mm")
+        : DateTime.Now.ToString("yyyy-MM-ddTHH:mm");
+}
+
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+/>
+
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <h1 class="mb-2">Reportar Accidente</h1>
+            <p class="text-muted mb-0">
+                Registra el incidente indicando ubicación, fecha, gravedad, descripción y punto en el mapa.
+            </p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger mb-3">
+                                Hay errores en el formulario. Revisa los campos e inténtalo de nuevo.
+                            </div>
+                        }
+
+                        <div class="mb-3">
+                            <label for="Location" class="form-label">Ubicación del accidente</label>
+                            <input id="Location" name="Location" class="form-control form-control-lg" value="@Model?.Location" />
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="Sector" class="form-label">Sector</label>
+                                <input id="Sector" name="Sector" class="form-control" value="@Model?.Sector" />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="City" class="form-label">Ciudad</label>
+                                <input id="City" name="City" class="form-control" value="@(string.IsNullOrWhiteSpace(Model?.City) ? "Santo Domingo" : Model!.City)" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="AccidentDateTime" class="form-label">Fecha y hora del accidente</label>
+                            <input id="AccidentDateTime" name="AccidentDateTime" type="datetime-local" class="form-control" value="@accidentDateValue" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Severity" class="form-label">Nivel de gravedad</label>
+                            <select id="Severity" name="Severity" class="form-select">
+                                <option value="">Seleccione una opción</option>
+                                <option value="Leve" selected="@(Model?.Severity == "Leve")">Leve</option>
+                                <option value="Moderado" selected="@(Model?.Severity == "Moderado")">Moderado</option>
+                                <option value="Grave" selected="@(Model?.Severity == "Grave")">Grave</option>
+                                <option value="Crítico" selected="@(Model?.Severity == "Crítico")">Crítico</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Description" class="form-label">Descripción</label>
+                            <textarea id="Description" name="Description" class="form-control" rows="5">@Model?.Description</textarea>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <h4 class="mb-0">Ubicación en el mapa</h4>
+                            <button type="button" id="useCurrentLocation" class="btn btn-outline-primary">
+                                Usar mi ubicación actual
+                            </button>
+                        </div>
+
+                        <div class="alert alert-warning small">
+                            Si entras a la aplicación por una IP usando <strong>http://</strong>, algunos navegadores pueden bloquear la geolocalización.
+                            Si eso pasa, puedes hacer clic en el mapa para marcar el punto manualmente.
+                        </div>
+
+                        <p class="text-muted">
+                            Puedes usar tu ubicación actual o hacer clic en el mapa para marcar el punto del accidente.
+                        </p>
+
+                        <div id="geoStatus" class="mb-3"></div>
+
+                        <div id="accidentMap" class="rounded-4 shadow-sm mb-3" style="height: 400px;"></div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="Latitude" class="form-label">Latitud</label>
+                                <input id="Latitude" name="Latitude" class="form-control" value="@Model?.Latitude" readonly />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="Longitude" class="form-label">Longitud</label>
+                                <input id="Longitude" name="Longitude" class="form-control" value="@Model?.Longitude" readonly />
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <button type="submit" class="btn btn-danger btn-lg">Guardar reporte</button>
+                            <a asp-action="Index" class="btn btn-secondary btn-lg">Ver mis reportes</a>
+                            <a asp-action="Public" class="btn btn-outline-dark btn-lg">Incidentes recientes</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 rounded-4 mb-4">
+                <img src="https://images.unsplash.com/photo-1502740479091-635887520276?auto=format&fit=crop&w=1200&q=80"
+                     class="card-img-top rounded-top-4"
+                     alt="Accidente de tránsito">
+                <div class="card-body p-4">
+                    <h4 class="card-title">Importancia del reporte</h4>
+                    <p class="card-text">
+                        Registrar accidentes ayuda a documentar zonas de riesgo, analizar patrones y fortalecer la prevención vial.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-4">
+                    <h4 class="card-title">Consejos al reportar</h4>
+                    <ul class="mb-0">
+                        <li>Describe con claridad lo ocurrido.</li>
+                        <li>Indica bien el sector y la ciudad.</li>
+                        <li>Selecciona el punto más aproximado en el mapa.</li>
+                        <li>No compartas datos personales sensibles en la descripción.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin="">
+    </script>
+
+    <script>
+        const defaultLat = 18.4861;
+        const defaultLng = -69.9312;
+
+        const map = L.map('accidentMap').setView([defaultLat, defaultLng], 12);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        let marker = null;
+
+        const latInput = document.getElementById('Latitude');
+        const lngInput = document.getElementById('Longitude');
+        const geoStatus = document.getElementById('geoStatus');
+
+        function showGeoMessage(message, type) {
+            geoStatus.innerHTML = `<div class="alert alert-${type} mb-0">${message}</div>`;
+        }
+
+        function setMarker(lat, lng) {
+            latInput.value = lat.toFixed(6);
+            lngInput.value = lng.toFixed(6);
+
+            if (marker) {
+                marker.setLatLng([lat, lng]);
+            } else {
+                marker = L.marker([lat, lng]).addTo(map);
+            }
+
+            map.setView([lat, lng], 15);
+            showGeoMessage('Ubicación seleccionada correctamente.', 'success');
+        }
+
+        map.on('click', function (e) {
+            setMarker(e.latlng.lat, e.latlng.lng);
+        });
+
+        function handleGeolocationError(error) {
+            if (!window.isSecureContext && location.hostname !== 'localhost') {
+                showGeoMessage(
+                    'Tu navegador está bloqueando la geolocalización porque la app se está abriendo por HTTP/IP. Usa el mapa manualmente por ahora. Cuando activemos HTTPS, esta función mejorará.',
+                    'warning'
+                );
+                return;
+            }
+
+            switch (error.code) {
+                case error.PERMISSION_DENIED:
+                    showGeoMessage('No se otorgó permiso para acceder a tu ubicación.', 'warning');
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    showGeoMessage('No fue posible determinar tu ubicación en este momento.', 'warning');
+                    break;
+                case error.TIMEOUT:
+                    showGeoMessage('La solicitud de ubicación tardó demasiado. Inténtalo otra vez.', 'warning');
+                    break;
+                default:
+                    showGeoMessage('No se pudo obtener tu ubicación actual.', 'warning');
+                    break;
+            }
+        }
+
+        document.getElementById('useCurrentLocation').addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                showGeoMessage('Tu navegador no soporta geolocalización.', 'warning');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    setMarker(position.coords.latitude, position.coords.longitude);
+                },
+                function (error) {
+                    handleGeolocationError(error);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        });
+
+        const existingLat = latInput.value;
+        const existingLng = lngInput.value;
+
+        if (existingLat && existingLng) {
+            setMarker(parseFloat(existingLat), parseFloat(existingLng));
+        }
+    </script>
+}

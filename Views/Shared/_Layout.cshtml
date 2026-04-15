@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - RutaSegura RD</title>
+
+    <link rel="icon" type="image/svg+xml"
+          href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E%F0%9F%87%A9%F0%9F%87%B4%3C/text%3E%3C/svg%3E" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark app-navbar shadow-sm">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">RutaSegura RD</a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Mostrar navegación">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Inicio</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="SafetyTips" asp-action="Index">Consejos Viales</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="AccidentReports" asp-action="Public">Incidentes recientes</a>
+                        </li>
+
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="AccidentReports" asp-action="Index">Mis reportes</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Guide" asp-action="Index">Guíate con IA</a>
+                            </li>
+                        }
+                    </ul>
+
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="pb-5">
+        @RenderBody()
+    </main>
+
+    <footer class="app-footer mt-5">
+        <div class="container py-4">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <h5 class="fw-bold">RutaSegura RD</h5>
+                    <p class="mb-0 text-muted">
+                        Plataforma web de movilidad urbana segura, orientación de rutas, reportes de incidentes
+                        y concientización vial para República Dominicana.
+                    </p>
+                </div>
+
+                <div class="col-lg-4">
+                    <h6 class="fw-bold">Secciones</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li><a asp-controller="Home" asp-action="Index" class="footer-link">Inicio</a></li>
+                        <li><a asp-controller="SafetyTips" asp-action="Index" class="footer-link">Consejos Viales</a></li>
+                        <li><a asp-controller="AccidentReports" asp-action="Public" class="footer-link">Incidentes recientes</a></li>
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <li><a asp-controller="Guide" asp-action="Index" class="footer-link">Guíate con IA</a></li>
+                        }
+                    </ul>
+                </div>
+
+                <div class="col-lg-4">
+                    <h6 class="fw-bold">Propósito</h6>
+                    <p class="mb-0 text-muted">
+                        Mejorar la movilidad urbana con información útil, prevención y participación ciudadana.
+                    </p>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <span class="text-muted">© @DateTime.Now.Year RutaSegura RD</span>
+                <span class="text-muted">Movilidad urbana segura en República Dominicana</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

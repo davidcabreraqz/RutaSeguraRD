@@ -1,0 +1,353 @@
+@model RutaSeguraRD.Models.RouteAssistantRequest
+@using RutaSeguraRD.Models
+
+@{
+    ViewData["Title"] = "Guíate con IA";
+    var result = ViewBag.Result as RouteAssistantResult;
+}
+
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+/>
+
+<div class="container py-4">
+    <section class="hero-banner mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2 rounded-pill mb-3">
+                    Orientación inteligente de rutas
+                </span>
+                <h1 class="display-5 fw-bold">Guíate con IA</h1>
+                <p class="lead text-muted mb-3">
+                    Escribe desde dónde sales y hacia dónde vas para recibir una orientación práctica
+                    sobre movilidad urbana y seguridad vial en República Dominicana.
+                </p>
+                <p class="text-muted mb-0">
+                    RutaSegura RD combina guía conversacional, contexto urbano y mapa visual para ayudarte a tomar mejores decisiones.
+                </p>
+            </div>
+
+            <div class="col-lg-5">
+                <img class="hero-image"
+                     src="https://commons.wikimedia.org/wiki/Special:FilePath/Cruce%20Rio%20Ozama%20por%20Puente%20Flotante.jpg"
+                     alt="Movilidad urbana en República Dominicana" />
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card app-card">
+                <div class="card-body p-4">
+                    <h3 class="mb-4">Consulta tu ruta</h3>
+
+                    <form asp-action="Index" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Origin" class="form-label"></label>
+                            <div class="input-group">
+                                <input asp-for="Origin" class="form-control form-control-lg" placeholder="Ejemplo: Manoguayabo" />
+                                <button type="button" id="useCurrentLocationAsOrigin" class="btn btn-outline-primary">
+                                    Mi ubicación
+                                </button>
+                            </div>
+                            <span asp-validation-for="Origin" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Destination" class="form-label"></label>
+                            <input asp-for="Destination" class="form-control form-control-lg" placeholder="Ejemplo: La Isabelita" />
+                            <span asp-validation-for="Destination" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="TransportType" class="form-label"></label>
+                            <select asp-for="TransportType" class="form-select form-select-lg">
+                                <option>Transporte público</option>
+                                <option>Taxi o app</option>
+                                <option>Motoconcho</option>
+                                <option>Vehículo privado</option>
+                            </select>
+                            <span asp-validation-for="TransportType" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Priority" class="form-label"></label>
+                            <select asp-for="Priority" class="form-select form-select-lg">
+                                <option>Más seguro</option>
+                                <option>Más rápido</option>
+                                <option>Más económico</option>
+                            </select>
+                            <span asp-validation-for="Priority" class="text-danger"></span>
+                        </div>
+
+                        <div id="guideGeoStatus" class="mb-3"></div>
+
+                        <div class="d-grid gap-2">
+                            <button type="button" id="previewRouteMap" class="btn btn-outline-dark">
+                                Visualizar en mapa
+                            </button>
+
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                Consultar ruta con IA
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card app-card mt-4">
+                <div class="card-body p-4">
+                    <h4 class="mb-3">¿Qué puede orientarte?</h4>
+                    <ul class="mb-0 app-list">
+                        <li>Cómo desplazarte de un sector a otro</li>
+                        <li>Qué transporte podría convenirte</li>
+                        <li>Qué precauciones tomar en el trayecto</li>
+                        <li>Consejos si tu prioridad es seguridad, rapidez o costo</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card app-card mb-4">
+                <div class="card-body p-4">
+                    <h3 class="mb-3">Mapa de referencia</h3>
+                    <p class="text-muted">
+                        Visualiza el origen y destino de forma aproximada. Si la búsqueda encuentra ambos lugares, se mostrará una línea entre los puntos.
+                    </p>
+                    <div id="guideMap" class="rounded-4 shadow-sm" style="height: 420px;"></div>
+                </div>
+            </div>
+
+            <div class="card app-card">
+                <div class="card-body p-4">
+                    <h2 class="mb-4">Respuesta del asistente</h2>
+
+                    @if (result == null)
+                    {
+                        <div class="alert alert-info guide-empty-state mb-0">
+                            Aquí aparecerá la guía generada por IA después de consultar una ruta.
+                        </div>
+                    }
+                    else if (!result.IsSuccess)
+                    {
+                        <div class="alert alert-danger mb-0">
+                            @result.ErrorMessage
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mb-3">
+                            <strong>@result.UserQuestion</strong>
+                        </div>
+
+                        <div class="border rounded p-4 bg-light guide-response-panel">
+                            @result.ResponseText
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin="">
+    </script>
+
+    <script>
+        const guideMap = L.map('guideMap').setView([18.4861, -69.9312], 11);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(guideMap);
+
+        const originInput = document.getElementById('Origin');
+        const destinationInput = document.getElementById('Destination');
+        const guideGeoStatus = document.getElementById('guideGeoStatus');
+
+        let originMarker = null;
+        let destinationMarker = null;
+        let routeLine = null;
+
+        function showGuideMessage(message, type) {
+            guideGeoStatus.innerHTML = `<div class="alert alert-${type} mb-0">${message}</div>`;
+        }
+
+        function clearGuideMap() {
+            if (originMarker) {
+                guideMap.removeLayer(originMarker);
+                originMarker = null;
+            }
+
+            if (destinationMarker) {
+                guideMap.removeLayer(destinationMarker);
+                destinationMarker = null;
+            }
+
+            if (routeLine) {
+                guideMap.removeLayer(routeLine);
+                routeLine = null;
+            }
+        }
+
+        async function geocodePlace(query) {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=do&q=${encodeURIComponent(query)}`;
+
+            const response = await fetch(url, {
+                headers: {
+                    'Accept-Language': 'es'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('No se pudo consultar el servicio de geocodificación.');
+            }
+
+            const data = await response.json();
+
+            if (!data || data.length === 0) {
+                return null;
+            }
+
+            return {
+                lat: parseFloat(data[0].lat),
+                lng: parseFloat(data[0].lon),
+                name: data[0].display_name
+            };
+        }
+
+        async function reverseGeocode(lat, lng) {
+            const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`;
+
+            const response = await fetch(url, {
+                headers: {
+                    'Accept-Language': 'es'
+                }
+            });
+
+            if (!response.ok) {
+                return null;
+            }
+
+            const data = await response.json();
+            return data;
+        }
+
+        async function drawRoutePreview() {
+            const origin = originInput.value.trim();
+            const destination = destinationInput.value.trim();
+
+            if (!origin || !destination) {
+                showGuideMessage('Debes indicar origen y destino para visualizar la ruta en el mapa.', 'warning');
+                return;
+            }
+
+            try {
+                showGuideMessage('Buscando ubicaciones en el mapa...', 'info');
+                clearGuideMap();
+
+                const [originData, destinationData] = await Promise.all([
+                    geocodePlace(origin),
+                    geocodePlace(destination)
+                ]);
+
+                if (!originData || !destinationData) {
+                    showGuideMessage('No se pudieron ubicar uno o ambos lugares en el mapa.', 'warning');
+                    return;
+                }
+
+                originMarker = L.marker([originData.lat, originData.lng]).addTo(guideMap)
+                    .bindPopup(`<strong>Origen</strong><br>${originData.name}`);
+
+                destinationMarker = L.marker([destinationData.lat, destinationData.lng]).addTo(guideMap)
+                    .bindPopup(`<strong>Destino</strong><br>${destinationData.name}`);
+
+                routeLine = L.polyline([
+                    [originData.lat, originData.lng],
+                    [destinationData.lat, destinationData.lng]
+                ], {
+                    color: '#0d6efd',
+                    weight: 4,
+                    opacity: 0.8
+                }).addTo(guideMap);
+
+                guideMap.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
+
+                showGuideMessage('Mapa actualizado correctamente.', 'success');
+            } catch (error) {
+                showGuideMessage('No se pudo visualizar la ruta en el mapa en este momento.', 'warning');
+            }
+        }
+
+        document.getElementById('previewRouteMap').addEventListener('click', function () {
+            drawRoutePreview();
+        });
+
+        document.getElementById('useCurrentLocationAsOrigin').addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                showGuideMessage('Tu navegador no soporta geolocalización.', 'warning');
+                return;
+            }
+
+            if (!window.isSecureContext && location.hostname !== 'localhost') {
+                showGuideMessage(
+                    'Tu navegador está bloqueando la geolocalización porque la app se está abriendo por HTTP/IP. Cuando activemos HTTPS, esta función funcionará mejor.',
+                    'warning'
+                );
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                async function (position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+
+                    try {
+                        const reverse = await reverseGeocode(lat, lng);
+
+                        if (reverse && reverse.display_name) {
+                            originInput.value = reverse.display_name;
+                        } else {
+                            originInput.value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+                        }
+
+                        showGuideMessage('Tu ubicación actual fue colocada como origen.', 'success');
+
+                        clearGuideMap();
+                        originMarker = L.marker([lat, lng]).addTo(guideMap)
+                            .bindPopup('<strong>Tu ubicación actual</strong>');
+
+                        guideMap.setView([lat, lng], 15);
+                    } catch {
+                        originInput.value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+                        showGuideMessage('Se obtuvo tu ubicación, pero no se pudo traducir a una dirección exacta.', 'warning');
+                    }
+                },
+                function () {
+                    showGuideMessage('No se pudo obtener tu ubicación actual.', 'warning');
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        });
+
+        if (originInput.value.trim() && destinationInput.value.trim()) {
+            drawRoutePreview();
+        }
+    </script>
+}

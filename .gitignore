@@ -1,0 +1,12 @@
+bin/
+obj/
+
+app.db
+app.db-shm
+app.db-wal
+app_backup.db
+*.db
+
+.env
+*.log
+.vs/
